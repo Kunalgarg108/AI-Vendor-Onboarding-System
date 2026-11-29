@@ -150,8 +150,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3 px-2 py-1.5">
             {!avatarError ? (
               <img
-                src="/src/assets/images/avatar_procurement_reviewer_1795872499999.jpg"
-                alt="Claire Vance"
+                src="/src/assets/images/Kunal_123102108.jpg"
+                alt="Kunal Garg"
                 referrerPolicy="no-referrer"
                 onError={() => setAvatarError(true)}
                 className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
@@ -163,7 +163,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             )}
             {!collapsed && (
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 truncate">Claire Vance</p>
+                <p className="text-xs font-semibold text-slate-900 truncate">Kunal Garg</p>
                 <p className="text-xs text-slate-500 truncate">Compliance Reviewer</p>
               </div>
             )}

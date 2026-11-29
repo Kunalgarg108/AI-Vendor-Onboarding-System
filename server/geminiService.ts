@@ -2,6 +2,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import {
   redactSensitiveText,
   validateClassificationPayload,
+  validateCrossDocumentComparisonPayload,
   validateExtractionPayload,
   type ClassificationPayload,
 } from '../src/shared/jsonParser';
@@ -28,10 +29,14 @@ function getClient(): GoogleGenAI {
 async function withTimeoutAndRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Gemini API request timed out')), REQUEST_TIMEOUT_MS)
-      );
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(
+          () => reject(new Error('Gemini API request timed out')),
+          REQUEST_TIMEOUT_MS
+        );
+      });
       return await Promise.race([fn(), timeoutPromise]);
     } catch (err) {
       lastErr = err;
@@ -47,6 +52,8 @@ async function withTimeoutAndRetry<T>(fn: () => Promise<T>, maxRetries = 2): Pro
       }
       const backoffMs = 800 * Math.pow(2, attempt);
       await new Promise((r) => setTimeout(r, backoffMs));
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
   throw lastErr;
@@ -374,14 +381,9 @@ export async function compareExtractedDocumentsWithGemini(
       })
     );
 
-    const parsed = JSON.parse((response.text || '{}').trim());
-    return {
-      overall_consistency: String(parsed.overall_consistency || 'NEEDS_REVIEW'),
-      discrepancies: Array.isArray(parsed.discrepancies)
-        ? parsed.discrepancies.map((x: unknown) => String(x))
-        : [],
-      notes: String(parsed.notes || ''),
-    };
+    const validated = validateCrossDocumentComparisonPayload(response.text || '');
+    if (!validated.ok || !validated.data) return null;
+    return validated.data;
   } catch {
     return null;
   }

@@ -13,6 +13,7 @@ import {
   sanitizeText,
   validateMandatoryFields,
   detectDuplicates,
+  validateBusinessRulesSettingsUpdate,
 } from './src/shared/validation';
 import { generateOnboardingDecision } from './src/shared/decisionEngine';
 import type {
@@ -716,7 +717,11 @@ async function createApp() {
   });
 
   app.put('/api/settings', (req, res) => {
-    const updated = repository.updateSettings(req.body || {});
+    const validation = validateBusinessRulesSettingsUpdate(req.body, repository.getSettings());
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error });
+    }
+    const updated = repository.updateSettings(validation.update);
     res.json(updated);
   });
 

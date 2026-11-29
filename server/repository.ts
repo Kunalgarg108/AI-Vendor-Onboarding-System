@@ -225,15 +225,28 @@ export class VendorRepository {
     settings?: BusinessRulesSettings;
   }): void {
     if (Array.isArray(payload.vendors) && payload.vendors.length > 0) {
+      const currentVendors = new Map(this.vendors);
       this.vendors.clear();
-      for (const v of payload.vendors) {
-        this.vendors.set(v.vendorId, v);
+      for (const vendor of payload.vendors) {
+        const existing = currentVendors.get(vendor.vendorId);
+        this.vendors.set(
+          vendor.vendorId,
+          existing
+            ? {
+                ...vendor,
+                banking: {
+                  ...vendor.banking,
+                  accountNumber: existing.banking.accountNumber,
+                },
+              }
+            : vendor
+        );
       }
     }
     if (Array.isArray(payload.executions) && payload.executions.length > 0) {
       this.executions.clear();
-      for (const e of payload.executions) {
-        this.executions.set(e.executionId, e);
+      for (const execution of payload.executions) {
+        this.executions.set(execution.executionId, execution);
       }
     }
     if (Array.isArray(payload.auditLogs) && payload.auditLogs.length > 0) {

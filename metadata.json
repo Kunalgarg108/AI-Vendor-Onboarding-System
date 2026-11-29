@@ -1,0 +1,8 @@
+{
+  "name": "VendorFlow AI",
+  "description": "Intelligent Vendor Onboarding & Verification Automation Platform powered by Gemini AI and deterministic compliance rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
